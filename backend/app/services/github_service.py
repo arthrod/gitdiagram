@@ -4,6 +4,7 @@ import time
 from datetime import datetime, timedelta
 from dotenv import load_dotenv
 import os
+from security import safe_requests
 
 load_dotenv()
 
@@ -80,7 +81,7 @@ class GitHubService:
     def get_default_branch(self, username, repo):
         """Get the default branch of the repository."""
         api_url = f"https://api.github.com/repos/{username}/{repo}"
-        response = requests.get(api_url, headers=self._get_headers())
+        response = safe_requests.get(api_url, headers=self._get_headers())
 
         if response.status_code == 200:
             return response.json().get('default_branch')
@@ -122,7 +123,7 @@ class GitHubService:
         if branch:
             api_url = f"https://api.github.com/repos/{
                 username}/{repo}/git/trees/{branch}?recursive=1"
-            response = requests.get(api_url, headers=self._get_headers())
+            response = safe_requests.get(api_url, headers=self._get_headers())
 
             if response.status_code == 200:
                 data = response.json()
@@ -136,7 +137,7 @@ class GitHubService:
         for branch in ['main', 'master']:
             api_url = f"https://api.github.com/repos/{
                 username}/{repo}/git/trees/{branch}?recursive=1"
-            response = requests.get(api_url, headers=self._get_headers())
+            response = safe_requests.get(api_url, headers=self._get_headers())
 
             if response.status_code == 200:
                 data = response.json()
@@ -161,7 +162,7 @@ class GitHubService:
             str: The contents of the README file.
         """
         api_url = f"https://api.github.com/repos/{username}/{repo}/readme"
-        response = requests.get(api_url, headers=self._get_headers())
+        response = safe_requests.get(api_url, headers=self._get_headers())
 
         if response.status_code == 404:
             raise ValueError("Repository not found.")
@@ -170,5 +171,5 @@ class GitHubService:
                             response.status_code}, {response.json()}")
 
         data = response.json()
-        readme_content = requests.get(data['download_url']).text
+        readme_content = safe_requests.get(data['download_url']).text
         return readme_content
