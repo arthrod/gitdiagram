@@ -107,3 +107,4 @@ Diagram generation:
 - Allow user to enter Anthropic API Key for use at own cost
 - Implement RAG with Mermaid.js docs
 - Implement font-awesome icons in diagram
+
