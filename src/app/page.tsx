@@ -1,27 +1,70 @@
-import MainCard from "~/components/main-card";
-import Hero from "~/components/hero";
+import type { Metadata } from "next";
+import { HomeHero } from "~/components/home-hero";
+import styles from "~/components/home-hero.module.css";
+import { JsonLd } from "~/components/json-ld";
+import { GITHUB_REPO_URL, SITE_URL } from "~/lib/site";
+import { VIDEOS_ENABLED } from "~/lib/video-flag";
+
+// The server-rendered parts (the header's star count, which sponsor campaign
+// is scheduled) refresh every five minutes instead of freezing at build time.
+export const revalidate = 300;
+
+const HOME_DESCRIPTION = VIDEOS_ENABLED
+  ? "Turn any GitHub repository into an interactive architecture diagram or a one-minute explainer video for quick codebase understanding."
+  : "Turn any GitHub repository into an interactive architecture diagram for quick codebase understanding.";
+
+export const metadata: Metadata = {
+  title: "GitDiagram - Visualize Any GitHub Repository",
+  description: HOME_DESCRIPTION,
+  alternates: {
+    canonical: "/",
+  },
+};
+
+/** schema.org: the site as a free web application, and how to use it. */
+const applicationJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: "GitDiagram",
+      url: SITE_URL,
+      description: `${HOME_DESCRIPTION} Replace "hub" with "diagram" in any GitHub URL (github.com/owner/repo becomes gitdiagram.com/owner/repo) to open the repository's diagram.`,
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "Any (web browser)",
+      browserRequirements: "Requires JavaScript.",
+      isAccessibleForFree: true,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      featureList: [
+        "Interactive architecture diagram of any GitHub repository",
+        "Components link to their source files on GitHub",
+        "Export as PNG or Mermaid",
+        "Private repositories with your own GitHub token",
+        ...(VIDEOS_ENABLED ? ["Narrated one-minute explainer videos"] : []),
+        "Markdown for AI agents at gitdiagram.com/owner/repo.md",
+      ],
+      sameAs: [GITHUB_REPO_URL],
+      creator: {
+        "@type": "Person",
+        name: "Ahmed Khaleel",
+        url: "https://ahmedkhaleel.com",
+      },
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "GitDiagram",
+      url: SITE_URL,
+    },
+  ],
+};
 
 export default function HomePage() {
   return (
-    <main className="flex-grow px-8 pb-8 md:p-8">
-      <div className="mx-auto mb-4 max-w-4xl lg:my-8">
-        <Hero />
-        <div className="mt-12"></div>
-        <p className="mx-auto mt-8 max-w-2xl text-center text-lg">
-          Turn any GitHub repository into an interactive diagram for
-          visualization.
-        </p>
-        <p className="mx-auto mt-0 max-w-2xl text-center text-lg">
-          This is useful for quickly visualizing projects.
-        </p>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-lg">
-          You can also replace &apos;hub&apos; with &apos;diagram&apos; in any
-          Github URL
-        </p>
-      </div>
-      <div className="mb-16 flex justify-center lg:mb-0">
-        <MainCard />
-      </div>
+    <main className={styles.stage}>
+      <JsonLd data={applicationJsonLd} />
+      <HomeHero videosEnabled={VIDEOS_ENABLED} />
     </main>
   );
 }

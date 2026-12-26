@@ -1,69 +1,44 @@
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog";
-import { Input } from "./ui/input";
-import { Button } from "./ui/button";
-import { useState } from "react";
+"use client";
+
+import { CredentialDialog } from "./credential-dialog";
 
 interface ApiKeyDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSubmit: (apiKey: string) => void;
-  tokenCount: number;
+  onSaved?: () => void | Promise<void>;
 }
 
-export function ApiKeyDialog({
-  isOpen,
-  onClose,
-  onSubmit,
-  tokenCount,
-}: ApiKeyDialogProps) {
-  const [apiKey, setApiKey] = useState("");
+const API_KEYS_URL = "https://platform.openai.com/api-keys";
+const AI_PROMPT = [
+  "Help me set up an OpenAI API key for GitDiagram.",
+  `Use my browser to open ${API_KEYS_URL} and help me create a secret key named GitDiagram in my chosen project.`,
+  "Explain that diagram generations using this key are billed to my OpenAI API account. If billing needs setup, walk me through it and ask before adding payment details or buying credits.",
+  "Help me paste the key directly into GitDiagram's OpenAI API key dialog and save it. Do not put the key in chat, logs, or files.",
+  "If you cannot use my browser, walk me through these steps briefly.",
+].join("\n\n");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSubmit(apiKey);
-    setApiKey("");
-  };
-
+export function ApiKeyDialog(props: ApiKeyDialogProps) {
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="border-[3px] border-black bg-purple-200 p-6 shadow-[8px_8px_0_0_#000000] sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-black">
-            Enter Anthropic API Key
-          </DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="text-sm">
-            This repository requires {tokenCount.toLocaleString()} tokens to
-            analyze. Enter your Anthropic API key to continue. The key will not
-            be stored.
-          </div>
-          <Input
-            type="password"
-            placeholder="sk-ant-api03-..."
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-            className="flex-1 rounded-md border-[3px] border-black px-3 py-2 text-base font-bold shadow-[4px_4px_0_0_#000000] placeholder:text-base placeholder:font-normal placeholder:text-gray-700"
-            required
-          />
-          <div className="flex justify-end gap-3">
-            <Button
-              type="button"
-              onClick={onClose}
-              className="border-[3px] border-black bg-gray-200 px-4 py-2 text-black shadow-[4px_4px_0_0_#000000] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-gray-300"
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              disabled={!apiKey.startsWith("sk-ant-")}
-              className="border-[3px] border-black bg-purple-400 px-4 py-2 text-black shadow-[4px_4px_0_0_#000000] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-purple-300 disabled:opacity-50"
-            >
-              Generate
-            </Button>
-          </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+    <CredentialDialog
+      {...props}
+      credential="openai_api_key"
+      title="OpenAI API key"
+      description="You don't need one: GitDiagram is free within a shared daily limit. Add your own key to keep going when that runs out, billed to your OpenAI account."
+      setup={{
+        instructions: (
+          <>Create a secret key in your OpenAI project, then paste it above.</>
+        ),
+        url: API_KEYS_URL,
+        linkLabel: "Create key on OpenAI",
+        aiPrompt: AI_PROMPT,
+      }}
+      dataUsage={
+        <>
+          Your key is kept in a protected browser cookie for 30 days. Page
+          JavaScript cannot read it. GitDiagram uses it only on the server to
+          generate your diagrams.
+        </>
+      }
+    />
   );
 }

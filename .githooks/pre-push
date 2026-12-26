@@ -1,0 +1,10 @@
+#!/bin/sh
+# Every push to main deploys, even when CI fails, so run the fast CI checks
+# that most often break main before the push leaves this machine (a few
+# seconds). `bun install` turns this hook on through the "prepare"
+# script. Skip it once with `git push --no-verify`.
+set -e
+
+# On this machine, never handed to a gate-runner: with ESLint's and Prettier's
+# results kept from the last run these take a few seconds, less than a queue.
+GATE_HERE=1 bun run gate format lint knip typecheck

@@ -2,16 +2,12 @@
 
 # dependencies
 /node_modules
+/workers/*/node_modules
 /.pnp
 .pnp.js
 
 # testing
 /coverage
-
-# database
-/prisma/db.sqlite
-/prisma/db.sqlite-journal
-db.sqlite
 
 # next.js
 /.next/
@@ -26,10 +22,8 @@ next-env.d.ts
 *.pem
 
 # debug
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-.pnpm-debug.log*
+.bun-debug.log*
+*.log
 
 # local env files
 # do not commit any .env files to git, except for the .env.example file. https://create.t3.gg/en/usage/env-variables#using-environment-variables
@@ -40,14 +34,48 @@ yarn-error.log*
 # vercel
 .vercel
 
+# cloudflare: wrangler local state, local secrets, the OpenNext build
+.wrangler/
+.dev.vars*
+/.open-next/
+/.open-next-history/
+
+# local tool state
+/.agents/
+/.railway/
+/.ruff_cache/
+
 # typescript
 *.tsbuildinfo
 
 # idea files
 .idea
 
+# Claude Code worktrees
+.claude/
+
+# Playwright MCP local artifacts
+.playwright-mcp/
+
+# temporary files
+/tmp/
+/animation-plans/
+/scripts/local/
+
 __pycache__/
 venv
+.venv
 
 # vscode
 .vscode/
+
+# the MCP App diagram view, built by scripts/build-mcp-app.mjs
+/public/mcp-app/
+# the server's diagram layout engine, built by scripts/build-diagram-layout-engine.mjs
+/public/diagram-layout/engine/
+
+# local explainer video artifacts (development)
+.video-cache/
+/wrangler.staging*.jsonc
+/wrangler.preview*.jsonc
+/wrangler.deploy.jsonc

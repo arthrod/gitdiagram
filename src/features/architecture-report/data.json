@@ -1,0 +1,606 @@
+{
+  "indexReadAt": "2026-11-09",
+  "storedPublicDiagrams": 233477,
+  "candidatesRead": 1600,
+  "excluded": {
+    "withoutGraph": 532,
+    "unavailable": 1,
+    "forks": 1,
+    "duplicates": 41
+  },
+  "sample": {
+    "size": 1000,
+    "minStars": 25275,
+    "maxStars": 561192,
+    "diagramDates": {
+      "first": "2026-03-28",
+      "last": "2026-11-09"
+    },
+    "noPrimaryLanguage": 56
+  },
+  "size": {
+    "components": {
+      "median": 21
+    },
+    "connections": {
+      "median": 21
+    },
+    "groups": {
+      "median": 4
+    },
+    "linkedShare": 87.9
+  },
+  "traits": [
+    {
+      "key": "llm",
+      "label": "Has an LLM or AI-model component",
+      "share": 14.4,
+      "rule": "\\b(llms?|language models?|model providers?|ai providers?|llm providers?|openai|anthropic|ollama|gemini|inference (api|providers?|backends?))\\b"
+    },
+    {
+      "key": "mcp",
+      "label": "Speaks MCP",
+      "share": 12.5,
+      "rule": "\\bmcp\\b|model context protocol"
+    },
+    {
+      "key": "cli",
+      "label": "Has a command-line interface",
+      "share": 29.6,
+      "rule": "\\bcli\\b|command[- ]line|\\bterminal (ui|interface|app)\\b|\\btui\\b"
+    },
+    {
+      "key": "web",
+      "label": "Has a web interface",
+      "share": 14.3,
+      "rule": "\\bweb (ui|app|application|interface|client|frontend|dashboard|console)\\b|\\bfrontend\\b|\\bdashboard\\b"
+    },
+    {
+      "key": "desktop",
+      "label": "Has a desktop app",
+      "share": 9.8,
+      "rule": "\\bdesktop\\b|\\belectron\\b|\\btauri\\b"
+    },
+    {
+      "key": "plugins",
+      "label": "Has a plugin or extension system",
+      "share": 22.9,
+      "rule": "\\bplugins?\\b|\\bextensions?\\b|\\badd-?ons?\\b"
+    }
+  ],
+  "storage": {
+    "share": 52.5
+  },
+  "queue": {
+    "share": 7.4,
+    "examples": [
+      {
+        "repository": "Significant-Gravitas/AutoGPT",
+        "url": "https://gitdiagram.com/significant-gravitas/autogpt",
+        "stars": 187959
+      },
+      {
+        "repository": "langgenius/dify",
+        "url": "https://gitdiagram.com/langgenius/dify",
+        "stars": 160736
+      },
+      {
+        "repository": "langflow-ai/langflow",
+        "url": "https://gitdiagram.com/langflow-ai/langflow",
+        "stars": 156461
+      },
+      {
+        "repository": "google-gemini/gemini-cli",
+        "url": "https://gitdiagram.com/google-gemini/gemini-cli",
+        "stars": 108801
+      }
+    ]
+  },
+  "actors": {
+    "share": 87.6,
+    "agentExamples": [
+      {
+        "repository": "morluto/rea",
+        "url": "https://gitdiagram.com/morluto/rea",
+        "stars": 445142
+      },
+      {
+        "repository": "mattpocock/skills",
+        "url": "https://gitdiagram.com/mattpocock/skills",
+        "stars": 319024
+      },
+      {
+        "repository": "obra/superpowers",
+        "url": "https://gitdiagram.com/obra/superpowers",
+        "stars": 314768
+      },
+      {
+        "repository": "multica-ai/andrej-karpathy-skills",
+        "url": "https://gitdiagram.com/multica-ai/andrej-karpathy-skills",
+        "stars": 231114
+      }
+    ],
+    "names": [
+      {
+        "name": "user",
+        "repositories": 128
+      },
+      {
+        "name": "developer",
+        "repositories": 53
+      },
+      {
+        "name": "learner",
+        "repositories": 41
+      },
+      {
+        "name": "reader",
+        "repositories": 33
+      },
+      {
+        "name": "application developer",
+        "repositories": 28
+      },
+      {
+        "name": "cli user",
+        "repositories": 23
+      },
+      {
+        "name": "application",
+        "repositories": 18
+      },
+      {
+        "name": "operator",
+        "repositories": 16
+      },
+      {
+        "name": "ai agent",
+        "repositories": 14
+      },
+      {
+        "name": "api client",
+        "repositories": 13
+      }
+    ],
+    "rule": "\\bagents?\\b|\\bmcp clients?\\b|\\bassistants?\\b|\\bcopilot\\b|\\bclaude code\\b|\\bcodex\\b"
+  },
+  "byLanguage": [
+    {
+      "language": "Python",
+      "repositories": 234,
+      "llm": 29.5,
+      "mcp": 21.8,
+      "cli": 34.2,
+      "web": 17.1,
+      "desktop": 5.6,
+      "plugins": 13.2,
+      "storage": 57.3,
+      "workspace": 6.4
+    },
+    {
+      "language": "TypeScript",
+      "repositories": 173,
+      "llm": 20.8,
+      "mcp": 19.7,
+      "cli": 30.1,
+      "web": 20.8,
+      "desktop": 16.8,
+      "plugins": 27.7,
+      "storage": 61.3,
+      "workspace": 54.3
+    },
+    {
+      "language": "JavaScript",
+      "repositories": 90,
+      "llm": 4.4,
+      "mcp": 2.2,
+      "cli": 18.9,
+      "web": 12.2,
+      "desktop": 4.4,
+      "plugins": 34.4,
+      "storage": 37.8,
+      "workspace": 12.2
+    },
+    {
+      "language": "Go",
+      "repositories": 86,
+      "llm": 14,
+      "mcp": 10.5,
+      "cli": 47.7,
+      "web": 17.4,
+      "desktop": 4.7,
+      "plugins": 33.7,
+      "storage": 75.6,
+      "workspace": 5.8
+    },
+    {
+      "language": "Rust",
+      "repositories": 73,
+      "llm": 8.2,
+      "mcp": 19.2,
+      "cli": 56.2,
+      "web": 17.8,
+      "desktop": 26,
+      "plugins": 26,
+      "storage": 58.9,
+      "workspace": 43.8
+    },
+    {
+      "language": "C++",
+      "repositories": 55,
+      "llm": 5.5,
+      "mcp": 3.6,
+      "cli": 20,
+      "web": 5.5,
+      "desktop": 14.5,
+      "plugins": 25.5,
+      "storage": 49.1,
+      "workspace": 5.5
+    },
+    {
+      "language": "Java",
+      "repositories": 47,
+      "llm": 8.5,
+      "mcp": 8.5,
+      "cli": 17,
+      "web": 10.6,
+      "desktop": 8.5,
+      "plugins": 27.7,
+      "storage": 42.6,
+      "workspace": 4.3
+    }
+  ],
+  "byEra": [
+    {
+      "era": "Created before 2020",
+      "repositories": 495,
+      "llm": 2.4,
+      "mcp": 3,
+      "agentActor": 2
+    },
+    {
+      "era": "2020 to 2022",
+      "repositories": 149,
+      "llm": 12.1,
+      "mcp": 8.7,
+      "agentActor": 2
+    },
+    {
+      "era": "2023 to 2024",
+      "repositories": 158,
+      "llm": 41.8,
+      "mcp": 21.5,
+      "agentActor": 3.2
+    },
+    {
+      "era": "2025 or later",
+      "repositories": 198,
+      "llm": 24.2,
+      "mcp": 31.8,
+      "agentActor": 33.3
+    }
+  ],
+  "workspace": {
+    "share": 17.1,
+    "folders": [
+      {
+        "name": "packages/",
+        "repositories": 110
+      },
+      {
+        "name": "apps/",
+        "repositories": 48
+      },
+      {
+        "name": "crates/",
+        "repositories": 32
+      },
+      {
+        "name": "libs/",
+        "repositories": 10
+      },
+      {
+        "name": "services/",
+        "repositories": 7
+      }
+    ],
+    "examples": [
+      {
+        "repository": "freeCodeCamp/freeCodeCamp",
+        "url": "https://gitdiagram.com/freecodecamp/freecodecamp",
+        "stars": 458787
+      },
+      {
+        "repository": "deepseek-ai/deepseek-harness",
+        "url": "https://gitdiagram.com/deepseek-ai/deepseek-harness",
+        "stars": 277020
+      },
+      {
+        "repository": "react/react",
+        "url": "https://gitdiagram.com/react/react",
+        "stars": 252434
+      },
+      {
+        "repository": "anomalyco/opencode",
+        "url": "https://gitdiagram.com/anomalyco/opencode",
+        "stars": 225630
+      }
+    ]
+  },
+  "conventions": {
+    "goCmdInternal": 54.7,
+    "rustCrates": 37
+  },
+  "entryFilesByLanguage": [
+    {
+      "language": "Python",
+      "files": [
+        {
+          "name": "__init__.py",
+          "repositories": 53
+        },
+        {
+          "name": "main.py",
+          "repositories": 48
+        },
+        {
+          "name": "app.py",
+          "repositories": 32
+        },
+        {
+          "name": "server.py",
+          "repositories": 32
+        },
+        {
+          "name": "base.py",
+          "repositories": 31
+        }
+      ]
+    },
+    {
+      "language": "TypeScript",
+      "files": [
+        {
+          "name": "index.ts",
+          "repositories": 68
+        },
+        {
+          "name": "server.ts",
+          "repositories": 30
+        },
+        {
+          "name": "main.ts",
+          "repositories": 20
+        },
+        {
+          "name": "index.tsx",
+          "repositories": 18
+        },
+        {
+          "name": "storage.ts",
+          "repositories": 18
+        }
+      ]
+    },
+    {
+      "language": "JavaScript",
+      "files": [
+        {
+          "name": "index.js",
+          "repositories": 27
+        },
+        {
+          "name": "main.js",
+          "repositories": 9
+        },
+        {
+          "name": "server.js",
+          "repositories": 6
+        },
+        {
+          "name": "app.js",
+          "repositories": 5
+        },
+        {
+          "name": "package.json",
+          "repositories": 5
+        }
+      ]
+    },
+    {
+      "language": "Go",
+      "files": [
+        {
+          "name": "main.go",
+          "repositories": 42
+        },
+        {
+          "name": "server.go",
+          "repositories": 35
+        },
+        {
+          "name": "manager.go",
+          "repositories": 24
+        },
+        {
+          "name": "client.go",
+          "repositories": 21
+        },
+        {
+          "name": "engine.go",
+          "repositories": 16
+        }
+      ]
+    },
+    {
+      "language": "Rust",
+      "files": [
+        {
+          "name": "mod.rs",
+          "repositories": 38
+        },
+        {
+          "name": "main.rs",
+          "repositories": 37
+        },
+        {
+          "name": "lib.rs",
+          "repositories": 34
+        },
+        {
+          "name": "server.rs",
+          "repositories": 17
+        },
+        {
+          "name": "config.rs",
+          "repositories": 13
+        }
+      ]
+    },
+    {
+      "language": "C++",
+      "files": [
+        {
+          "name": "main.cpp",
+          "repositories": 11
+        },
+        {
+          "name": "CMakeLists.txt",
+          "repositories": 4
+        },
+        {
+          "name": "server.cpp",
+          "repositories": 4
+        },
+        {
+          "name": "__init__.py",
+          "repositories": 3
+        },
+        {
+          "name": "env.h",
+          "repositories": 3
+        }
+      ]
+    }
+  ],
+  "topTen": [
+    {
+      "repository": "codecrafters-io/build-your-own-x",
+      "url": "https://gitdiagram.com/codecrafters-io/build-your-own-x",
+      "stars": 561192,
+      "language": "Markdown",
+      "components": 34,
+      "groups": [
+        "Guide catalog",
+        "Systems topics",
+        "Software topics",
+        "Graphics topics",
+        "AI topics"
+      ]
+    },
+    {
+      "repository": "sindresorhus/awesome",
+      "url": "https://gitdiagram.com/sindresorhus/awesome",
+      "stars": 534108,
+      "language": null,
+      "components": 7,
+      "groups": ["Resource catalog", "Contributor guidance", "List definition"]
+    },
+    {
+      "repository": "public-apis/public-apis",
+      "url": "https://gitdiagram.com/public-apis/public-apis",
+      "stars": 497404,
+      "language": "Python",
+      "components": 11,
+      "groups": ["API catalog", "Catalog validation"]
+    },
+    {
+      "repository": "freeCodeCamp/freeCodeCamp",
+      "url": "https://gitdiagram.com/freecodecamp/freecodecamp",
+      "stars": 458787,
+      "language": "TypeScript",
+      "components": 22,
+      "groups": [
+        "Learning experience",
+        "Curriculum content",
+        "Platform services",
+        "API and persistence"
+      ]
+    },
+    {
+      "repository": "morluto/rea",
+      "url": "https://gitdiagram.com/morluto/rea",
+      "stars": 445142,
+      "language": "TypeScript",
+      "components": 23,
+      "groups": [
+        "Interfaces and orchestration",
+        "Analysis domains",
+        "Analysis providers",
+        "Runtime and evidence"
+      ]
+    },
+    {
+      "repository": "EbookFoundation/free-programming-books",
+      "url": "https://gitdiagram.com/ebookfoundation/free-programming-books",
+      "stars": 401341,
+      "language": "Python",
+      "components": 10,
+      "groups": [
+        "Catalog entry points",
+        "Learning resources",
+        "Supplementary resources",
+        "Reader access"
+      ]
+    },
+    {
+      "repository": "openclaw/openclaw",
+      "url": "https://gitdiagram.com/openclaw/openclaw",
+      "stars": 394231,
+      "language": "TypeScript",
+      "components": 24,
+      "groups": [
+        "User clients",
+        "Gateway and sessions",
+        "Agent runtime",
+        "Channels and plugins",
+        "Configuration and memory"
+      ]
+    },
+    {
+      "repository": "donnemartin/system-design-primer",
+      "url": "https://gitdiagram.com/donnemartin/system-design-primer",
+      "stars": 377390,
+      "language": "Python",
+      "components": 18,
+      "groups": [
+        "Learning resources",
+        "Interview practice",
+        "System design examples",
+        "Object-oriented examples"
+      ]
+    },
+    {
+      "repository": "nilbuild/developer-roadmap",
+      "url": "https://gitdiagram.com/nilbuild/developer-roadmap",
+      "stars": 371595,
+      "language": "TypeScript",
+      "components": 15,
+      "groups": ["Learning Content", "Content Synchronization", "Sync Support"]
+    },
+    {
+      "repository": "jwasham/coding-interview-university",
+      "url": "https://gitdiagram.com/jwasham/coding-interview-university",
+      "stars": 364128,
+      "language": null,
+      "components": 17,
+      "groups": [
+        "Canonical guide",
+        "Localization",
+        "Reference assets",
+        "Automation",
+        "External learning"
+      ]
+    }
+  ]
+}

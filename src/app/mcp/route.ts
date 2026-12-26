@@ -1,0 +1,13 @@
+import { handleMcpRequest } from "~/server/mcp/handler";
+
+// GitDiagram's remote MCP server: https://gitdiagram.com/mcp (see
+// src/server/mcp/). Stateless streamable HTTP; public and read-only.
+
+export const dynamic = "force-dynamic";
+
+export {
+  handleMcpRequest as GET,
+  handleMcpRequest as POST,
+  handleMcpRequest as DELETE,
+  handleMcpRequest as OPTIONS,
+};

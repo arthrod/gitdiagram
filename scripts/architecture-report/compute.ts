@@ -1,0 +1,399 @@
+/**
+ * Step 2 of the architecture report (/open-source-architecture-2026).
+ * Works offline on the folder fetch.ts filled; touches no service.
+ *
+ *   bun run report:compute --in <cache-dir> [--sample 1000]
+ *
+ * Writes the page's numbers to src/features/architecture-report/data.json (run
+ * `bun run format:write` after) and the downloadable per-repository dataset
+ * to public/reports/. Every number is
+ * a count over stored GitDiagram diagrams of public repositories; the matching
+ * rules below are the whole method, so the page can state them exactly.
+ */
+import { readdir, readFile, writeFile, mkdir } from "node:fs/promises";
+import path from "node:path";
+
+import type { DiagramGraph } from "../../src/features/diagram/graph";
+import {
+  AGENT_ACTOR,
+  TRAIT_KEYS,
+  TRAITS,
+  WORKSPACE_DIRS,
+  fileName,
+  graphNames,
+  median,
+  pct,
+  topCounts,
+  topFolders,
+  type Trait,
+} from "../../src/features/architecture-report/traits";
+import { flag } from "./flag";
+
+const inDir = path.resolve(flag("in"));
+const sampleSize = Number(flag("sample", "1000"));
+// Run from the repository root.
+const repoRoot = process.cwd();
+const SLUG = "open-source-architecture-2026";
+
+interface Stored {
+  username: string;
+  repo: string;
+  graph: DiagramGraph | null;
+  lastSuccessfulAt: string;
+}
+interface GitHubMeta {
+  nameWithOwner: string;
+  stargazerCount: number;
+  isArchived: boolean;
+  isFork: boolean;
+  createdAt: string;
+  primaryLanguage: { name: string } | null;
+}
+
+const github: Record<string, GitHubMeta | null> = JSON.parse(
+  await readFile(path.join(inDir, "github.json"), "utf8"),
+);
+const indexSummary = JSON.parse(
+  await readFile(path.join(inDir, "index-summary.json"), "utf8"),
+) as { readAt: string; indexEntries: number; candidates: unknown[] };
+
+const all: Array<Stored & { meta: GitHubMeta; graph: DiagramGraph }> = [];
+let withoutGraph = 0;
+let unavailable = 0;
+let forks = 0;
+for (const file of await readdir(path.join(inDir, "artifacts"))) {
+  const stored = JSON.parse(
+    await readFile(path.join(inDir, "artifacts", file), "utf8"),
+  ) as Stored | null;
+  if (!stored) continue;
+  if (!stored.graph || stored.graph.nodes.length === 0) {
+    withoutGraph += 1;
+    continue;
+  }
+  const meta = github[`${stored.username}/${stored.repo}`];
+  if (!meta) {
+    unavailable += 1;
+    continue;
+  }
+  if (meta.isFork) {
+    forks += 1;
+    continue;
+  }
+  all.push({ ...stored, graph: stored.graph, meta });
+}
+// A renamed repository can be stored under its old and new name; GitHub
+// answers both with the same canonical name. Keep the copy stored under it.
+const canonical = new Map<string, (typeof all)[number]>();
+for (const item of all) {
+  const key = item.meta.nameWithOwner.toLowerCase();
+  const current = canonical.get(key);
+  const isCanonical = `${item.username}/${item.repo}` === key;
+  if (!current || isCanonical) canonical.set(key, item);
+}
+const duplicates = all.length - canonical.size;
+all.splice(0, all.length, ...canonical.values());
+all.sort(
+  (a, b) =>
+    b.meta.stargazerCount - a.meta.stargazerCount ||
+    a.meta.nameWithOwner.localeCompare(b.meta.nameWithOwner),
+);
+const sample = all.slice(0, sampleSize);
+if (sample.length < sampleSize) {
+  throw new Error(`Only ${sample.length} usable diagrams.`);
+}
+
+// ---- What each repository's diagram shows -------------------------------
+
+const rows = sample.map((item, position) => {
+  const { graph } = item;
+  const text = graphNames(graph);
+  const traits = Object.fromEntries(
+    TRAIT_KEYS.map((key) => [key, TRAITS[key].rule.test(text)]),
+  ) as Record<Trait, boolean>;
+  const folders = topFolders(graph);
+  const actors = graph.nodes.filter((node) => node.shape === "circle");
+  const withEvidenceField = graph.edges.some((edge) => "evidencePath" in edge);
+  return {
+    rank: position + 1,
+    repository: item.meta.nameWithOwner,
+    url: `https://gitdiagram.com/${item.username}/${item.repo}`,
+    stars: item.meta.stargazerCount,
+    language: item.meta.primaryLanguage?.name ?? null,
+    createdYear: Number(item.meta.createdAt.slice(0, 4)),
+    archived: item.meta.isArchived,
+    components: graph.nodes.length,
+    connections: graph.edges.length,
+    groups: graph.groups.length,
+    linkedComponents: graph.nodes.filter((node) => node.path).length,
+    storage: graph.nodes.some((node) => node.shape === "database"),
+    queue: graph.nodes.some((node) => node.shape === "queue"),
+    outsideActor: actors.length > 0,
+    agentActor: actors.some((node) =>
+      AGENT_ACTOR.test(node.label.toLowerCase()),
+    ),
+    workspace: WORKSPACE_DIRS.filter((dir) => folders.has(dir)),
+    ...traits,
+    citedConnections: withEvidenceField
+      ? graph.edges.filter((edge) => edge.evidencePath).length
+      : null,
+    linkedFiles: graph.nodes
+      .map((node) => node.path)
+      .filter((p): p is string => Boolean(p)),
+    groupNames: graph.groups.map((group) => group.label),
+    diagramDate: item.lastSuccessfulAt.slice(0, 10),
+  };
+});
+type Row = (typeof rows)[number];
+
+// ---- Aggregates ----------------------------------------------------------
+
+function examples(list: Row[], count = 4) {
+  return list.slice(0, count).map((row) => ({
+    repository: row.repository,
+    url: row.url,
+    stars: row.stars,
+  }));
+}
+
+const languages = new Map<string, Row[]>();
+for (const row of rows) {
+  const key = row.language ?? "No primary language";
+  languages.set(key, [...(languages.get(key) ?? []), row]);
+}
+const MIN_LANGUAGE = 40;
+const majorLanguages = [...languages.entries()]
+  .filter(
+    ([name, list]) =>
+      list.length >= MIN_LANGUAGE && name !== "No primary language",
+  )
+  .sort((a, b) => b[1].length - a[1].length);
+
+const traitTotals = TRAIT_KEYS.map((key) => {
+  const matching = rows.filter((row) => row[key]);
+  return {
+    key,
+    label: TRAITS[key].label,
+    share: pct(matching.length, rows.length),
+    rule: TRAITS[key].rule.source,
+  };
+});
+
+const byLanguage = majorLanguages.map(([name, list]) => ({
+  language: name,
+  repositories: list.length,
+  ...Object.fromEntries(
+    TRAIT_KEYS.map((key) => [
+      key,
+      pct(list.filter((row) => row[key]).length, list.length),
+    ]),
+  ),
+  storage: pct(list.filter((row) => row.storage).length, list.length),
+  workspace: pct(
+    list.filter((row) => row.workspace.length > 0).length,
+    list.length,
+  ),
+})) as Array<Record<string, number | string>>;
+
+const ERAS = [
+  { label: "Created before 2020", test: (y: number) => y < 2020 },
+  { label: "2020 to 2022", test: (y: number) => y >= 2020 && y <= 2022 },
+  { label: "2023 to 2024", test: (y: number) => y >= 2023 && y <= 2024 },
+  { label: "2025 or later", test: (y: number) => y >= 2025 },
+];
+const byEra = ERAS.map((era) => {
+  const list = rows.filter((row) => era.test(row.createdYear));
+  return {
+    era: era.label,
+    repositories: list.length,
+    llm: pct(list.filter((row) => row.llm).length, list.length),
+    mcp: pct(list.filter((row) => row.mcp).length, list.length),
+    agentActor: pct(list.filter((row) => row.agentActor).length, list.length),
+  };
+});
+
+const entryFilesByLanguage = majorLanguages.slice(0, 6).map(([name, list]) => ({
+  language: name,
+  files: topCounts(
+    list.map((row) =>
+      row.linkedFiles
+        .map(fileName)
+        .filter((f) => f.includes(".") && !/^readme\.md$/i.test(f)),
+    ),
+    5,
+  ),
+}));
+
+const workspaceRows = rows.filter((row) => row.workspace.length > 0);
+const workspace = {
+  share: pct(workspaceRows.length, rows.length),
+  folders: WORKSPACE_DIRS.map((dir) => ({
+    name: `${dir}/`,
+    repositories: rows.filter((row) => row.workspace.includes(dir)).length,
+  })).sort((a, b) => b.repositories - a.repositories),
+  examples: examples(workspaceRows),
+};
+
+const goRows = languages.get("Go") ?? [];
+const conventions = {
+  goCmdInternal: pct(
+    goRows.filter((row) =>
+      row.linkedFiles.some(
+        (f) => f.startsWith("cmd/") || f.startsWith("internal/"),
+      ),
+    ).length,
+    goRows.length,
+  ),
+  rustCrates: pct(
+    (languages.get("Rust") ?? []).filter((row) =>
+      row.workspace.includes("crates"),
+    ).length,
+    (languages.get("Rust") ?? []).length,
+  ),
+};
+
+const actorNames = topCounts(
+  sample.map((item) =>
+    item.graph.nodes
+      .filter((node) => node.shape === "circle")
+      .map((node) => node.label.trim().toLowerCase()),
+  ),
+  10,
+);
+
+const dates = rows.map((row) => row.diagramDate).sort();
+const computedAt = new Date().toISOString().slice(0, 10);
+const data = {
+  indexReadAt: indexSummary.readAt.slice(0, 10),
+  storedPublicDiagrams: indexSummary.indexEntries,
+  candidatesRead: indexSummary.candidates.length,
+  excluded: { withoutGraph, unavailable, forks, duplicates },
+  sample: {
+    size: rows.length,
+    minStars: rows.at(-1)!.stars,
+    maxStars: rows[0]!.stars,
+    diagramDates: { first: dates[0], last: dates.at(-1) },
+    noPrimaryLanguage: languages.get("No primary language")?.length ?? 0,
+  },
+  size: {
+    components: { median: median(rows.map((row) => row.components)) },
+    connections: { median: median(rows.map((row) => row.connections)) },
+    groups: { median: median(rows.map((row) => row.groups)) },
+    linkedShare: pct(
+      rows.reduce((sum, row) => sum + row.linkedComponents, 0),
+      rows.reduce((sum, row) => sum + row.components, 0),
+    ),
+  },
+  traits: traitTotals,
+  storage: {
+    share: pct(rows.filter((row) => row.storage).length, rows.length),
+  },
+  queue: {
+    share: pct(rows.filter((row) => row.queue).length, rows.length),
+    // Algorithm collections draw the queue data structure as a queue; the
+    // examples show queues of work or events.
+    examples: examples(
+      sample
+        .filter((item) =>
+          item.graph.nodes.some(
+            (node) =>
+              node.shape === "queue" &&
+              /\b(events?|jobs?|bus|streams?|tasks?|messages?|pub\/sub|workers?)\b/i.test(
+                node.label,
+              ),
+          ),
+        )
+        .map((item) =>
+          rows.find((row) => row.repository === item.meta.nameWithOwner)!,
+        ),
+    ),
+  },
+  actors: {
+    share: pct(rows.filter((row) => row.outsideActor).length, rows.length),
+    agentExamples: examples(rows.filter((row) => row.agentActor)),
+    names: actorNames,
+    rule: AGENT_ACTOR.source,
+  },
+  byLanguage,
+  byEra,
+  workspace,
+  conventions,
+  entryFilesByLanguage,
+  topTen: rows.slice(0, 10).map((row) => ({
+    repository: row.repository,
+    url: row.url,
+    stars: row.stars,
+    language: row.language,
+    components: row.components,
+    groups: row.groupNames,
+  })),
+};
+
+await writeFile(
+  path.join(repoRoot, "src/features/architecture-report/data.json"),
+  `${JSON.stringify(data, null, 2)}\n`,
+);
+
+// ---- Downloadable dataset -------------------------------------------------
+
+const COLUMNS = [
+  "rank",
+  "repository",
+  "url",
+  "stars",
+  "language",
+  "createdYear",
+  "archived",
+  "components",
+  "connections",
+  "groups",
+  "linkedComponents",
+  "storage",
+  "queue",
+  "outsideActor",
+  "agentActor",
+  ...TRAIT_KEYS,
+  "workspaceFolders",
+  "citedConnections",
+  "diagramDate",
+] as const;
+const csvCell = (value: unknown) => {
+  const text = value === null || value === undefined ? "" : String(value);
+  return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+};
+const datasetRows = rows.map(
+  ({ linkedFiles: _l, groupNames: _g, workspace: w, ...rest }) => ({
+    ...rest,
+    workspaceFolders: w.join(" "),
+  }),
+);
+await mkdir(path.join(repoRoot, "public/reports"), { recursive: true });
+await writeFile(
+  path.join(repoRoot, `public/reports/${SLUG}.csv`),
+  [
+    COLUMNS.join(","),
+    ...datasetRows.map((row) =>
+      COLUMNS.map((column) => csvCell(row[column as keyof typeof row])).join(
+        ",",
+      ),
+    ),
+  ].join("\n") + "\n",
+);
+await writeFile(
+  path.join(repoRoot, `public/reports/${SLUG}.json`),
+  `${JSON.stringify({
+    title: "How the most-starred open-source repositories are built (2026)",
+    source: `https://gitdiagram.com/${SLUG}`,
+    license: "CC BY 4.0",
+    computedAt,
+    method: `The ${rows.length} most-starred non-fork public GitHub repositories with a stored GitDiagram architecture diagram. Stars and language from the GitHub API on ${data.indexReadAt}. Traits are regular-expression matches over each diagram's component and group names; see the rules.`,
+    rules: Object.fromEntries(
+      TRAIT_KEYS.map((key) => [key, TRAITS[key].rule.source]),
+    ),
+    agentActorRule: AGENT_ACTOR.source,
+    repositories: datasetRows,
+  })}\n`,
+);
+console.log(
+  `sample ${rows.length}, min stars ${data.sample.minStars}; excluded`,
+  data.excluded,
+);
